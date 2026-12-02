@@ -1,0 +1,222 @@
+/* ===== Member A: booking page styles ===== */
+
+.booking-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.booking-side {
+  position: sticky;
+  top: 20px;
+}
+
+.panel-hint {
+  text-align: center;
+  padding: 24px;
+  border: 2px dashed var(--line);
+  border-radius: var(--radius);
+}
+
+/* ----- Session cards ----- */
+
+.event-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.event-option {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+  font: inherit;
+  padding: 14px 16px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.event-option:hover:not(:disabled) {
+  border-color: var(--brand);
+}
+
+.event-option.selected {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+
+.event-option:disabled {
+  cursor: not-allowed;
+  background: #faf9f5;
+}
+
+.event-date {
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.event-meta {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.availability {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.availability.ok {
+  color: var(--success);
+}
+
+.availability.none {
+  color: var(--muted);
+}
+
+.availability.low {
+  color: var(--warning);
+}
+
+/* ----- Booking form ----- */
+
+.item-fields {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px 16px 4px;
+  margin: 0 0 14px;
+  background: #fcfbf8;
+}
+
+.item-fields legend {
+  font-weight: 700;
+  padding: 0 6px;
+}
+
+.remove-item {
+  position: absolute;
+  top: -2px;
+  right: 14px;
+}
+
+.field-narrow {
+  max-width: 220px;
+}
+
+.checkbox-field label {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-weight: 400;
+}
+
+.checkbox-field input {
+  width: auto;
+  margin-top: 4px;
+}
+
+.booking-form .btn-ghost {
+  margin-bottom: 14px;
+}
+
+/* ----- Ticket lookup ----- */
+
+.lookup-form {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.lookup-result {
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: 10px;
+  background: var(--brand-soft);
+}
+
+.lookup-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.lookup-item {
+  font-weight: 700;
+  margin: 0;
+}
+
+.lookup-message {
+  font-weight: 600;
+}
+
+.lookup-notes {
+  font-size: 14px;
+  background: #fff;
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+.ticket-number {
+  font-family: Consolas, "Courier New", monospace;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+/* ----- Confirmation ----- */
+
+.confirmation {
+  max-width: 640px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.confirm-icon {
+  font-size: 44px;
+}
+
+.ticket-list {
+  list-style: none;
+  padding: 0;
+  margin: 20px 0;
+  display: grid;
+  gap: 12px;
+}
+
+.ticket-stub {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 16px;
+  border: 2px dashed var(--brand);
+  border-radius: 12px;
+  background: var(--brand-soft);
+}
+
+.ticket-stub .ticket-number {
+  font-size: 22px;
+  color: var(--brand-dark);
+}
+
+.ticket-item {
+  font-weight: 700;
+}
+
+.tip {
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+
+@media (max-width: 860px) {
+  .booking-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .booking-side {
+    position: static;
+  }
+}

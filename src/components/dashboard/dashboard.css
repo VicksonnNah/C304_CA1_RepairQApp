@@ -1,0 +1,159 @@
+/* ===== Member C: dashboard styles ===== */
+
+.dashboard-page .page-heading-row .field {
+  min-width: 220px;
+  margin-bottom: 0;
+}
+
+/* ----- Stat cards ----- */
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 5px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+}
+
+.stat-success {
+  border-top-color: var(--success);
+}
+
+.stat-brand {
+  border-top-color: var(--brand);
+}
+
+.stat-warning {
+  border-top-color: var(--accent);
+}
+
+.stat-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 0;
+}
+
+.stat-value {
+  font-size: 34px;
+  font-weight: 800;
+  margin: 2px 0;
+}
+
+.stat-hint {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0;
+}
+
+/* ----- Two-column area ----- */
+
+.dashboard-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.rate {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rate-bar {
+  width: 80px;
+  height: 8px;
+  background: var(--neutral-soft);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.rate-fill {
+  height: 100%;
+  background: var(--success);
+}
+
+/* ----- Follow-up list ----- */
+
+.followup-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.followup-list li {
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--accent);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 14px;
+}
+
+.followup-list p {
+  margin: 2px 0 0;
+}
+
+.followup-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.followup-part {
+  font-weight: 600;
+}
+
+/* ----- Sessions ----- */
+
+.event-table td {
+  font-size: 14px;
+}
+
+.row-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.event-form {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.event-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0 16px;
+}
+
+.event-form-grid .field-wide {
+  grid-column: span 2;
+}
+
+@media (max-width: 860px) {
+  .dashboard-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .event-form-grid .field-wide {
+    grid-column: auto;
+  }
+}
