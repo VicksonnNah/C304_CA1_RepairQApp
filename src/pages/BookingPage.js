@@ -1,4 +1,4 @@
-// ===== Member A: Resident booking page =====
+// ===== Member A (Raphael): Resident booking page =====
 import { useState } from "react";
 import EventPicker from "../components/booking/EventPicker";
 import BookingForm from "../components/booking/BookingForm";

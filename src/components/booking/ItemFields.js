@@ -1,4 +1,4 @@
-// ===== Member A: the inputs for one item (used once or twice in BookingForm) =====
+// ===== Member A (Raphael): the inputs for one item (used once or twice in BookingForm) =====
 import { categories } from "../../data/mockData";
 
 const MIN_FAULT_LENGTH = 15;

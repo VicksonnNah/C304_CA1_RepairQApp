@@ -1,4 +1,4 @@
-// ===== Member A: shown after a successful booking =====
+// ===== Member A (Raphael): shown after a successful booking =====
 import { formatDate, getCategory } from "../../utils/helpers";
 
 // What to bring, depending on the repair department

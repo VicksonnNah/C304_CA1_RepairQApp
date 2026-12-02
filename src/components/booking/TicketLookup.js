@@ -1,54 +1,68 @@
-// ===== Member A: residents check their repair status with a ticket number =====
+// ===== Member A (Raphael): residents check their repair status by ticket or mobile number =====
 import { useState } from "react";
-import StatusBadge from "../common/StatusBadge";
-import { formatDate, getCategory } from "../../utils/helpers";
+import LookupResult from "./LookupResult";
 
-const statusMessages = {
-  booked: "You're booked. See you at the session!",
-  "checked-in": "Your item is checked in and waiting for a coach.",
-  diagnosing: "A coach is looking at your item right now.",
-  fixed: "Good news, it's fixed! 🎉",
-  "needs-parts":
-    "Your item needs a part. Bring it to the next session for a return visit.",
-  "not-repairable": "Sorry, the coach couldn't repair this item.",
-  "no-show": "This booking was marked as a no-show.",
-};
+// Same rule as BookingForm: 8 digits starting with 8 or 9
+const mobilePattern = /^[89]\d{7}$/;
 
 function TicketLookup({ tickets, events }) {
   const [query, setQuery] = useState("");
-  const [searchedId, setSearchedId] = useState(null);
+  // null before the first search, then { type: "ticket" | "mobile", value }
+  const [search, setSearch] = useState(null);
   const [error, setError] = useState("");
 
   function handleSubmit(e) {
     e.preventDefault();
-    const cleanQuery = query.trim().toUpperCase();
-    if (!cleanQuery) {
-      setError("Enter your ticket number, e.g. RQ-1227-001.");
-      setSearchedId(null);
+
+    if (!query.trim()) {
+      setError("Enter your ticket number or mobile number.");
+      setSearch(null);
       return;
     }
     setError("");
-    setSearchedId(cleanQuery);
+
+    // Mobile numbers are often typed with a space, e.g. "9123 4567"
+    const digits = query.replace(/\s/g, "");
+
+    // A valid mobile number searches by contact, anything else by ticket number
+    if (mobilePattern.test(digits)) {
+      setSearch({ type: "mobile", value: digits });
+    } else {
+      setSearch({ type: "ticket", value: query.trim().toUpperCase() });
+    }
   }
 
-  // Look the ticket up on every render so the status is always up to date
-  const ticket = searchedId
-    ? tickets.find((t) => t.id === searchedId)
-    : null;
-  const event = ticket ? events.find((ev) => ev.id === ticket.eventId) : null;
-  const category = ticket ? getCategory(ticket.categoryId) : null;
+  // Helper: the event (session) a ticket belongs to
+  function findEvent(ticket) {
+    return events.find((ev) => ev.id === ticket.eventId);
+  }
+
+  // Look the tickets up on every render so statuses are always up to date
+  let matches = [];
+  if (search) {
+    // Newest session first, so upcoming bookings show at the top
+    matches = tickets.filter((ticket) => {
+      if (search.type === "mobile") {
+        return ticket.contact === search.value;
+      }
+      return ticket.id === search.value;
+    }).sort((a, b) => {
+      return findEvent(b).date.localeCompare(findEvent(a).date);
+    });
+  }
 
   return (
     <section className="panel lookup">
       <h2>Check your repair status</h2>
+
       <form onSubmit={handleSubmit} className="lookup-form" noValidate>
         <label htmlFor="ticket-query" className="sr-only">
-          Ticket number
+          Ticket number or mobile number
         </label>
         <input
           id="ticket-query"
           type="text"
-          placeholder="RQ-1227-001"
+          placeholder="RQ-1227-001 or 9123 4567"
           value={query}
           className={error ? "invalid" : ""}
           onChange={(e) => setQuery(e.target.value)}
@@ -57,31 +71,27 @@ function TicketLookup({ tickets, events }) {
           Check
         </button>
       </form>
+
       {error && <p className="error">{error}</p>}
 
-      {searchedId && !ticket && (
+      {search && matches.length === 0 && (
         <p className="alert alert-error">
-          No ticket found for "{searchedId}". Check the number on your
-          confirmation.
+          {search.type === "mobile"
+            ? `No bookings found for ${search.value}.`
+            : `No ticket found for "${search.value}". Check the number on your confirmation.`}
         </p>
       )}
 
-      {ticket && (
-        <div className="lookup-result">
-          <div className="lookup-top">
-            <span className="ticket-number">{ticket.id}</span>
-            <StatusBadge status={ticket.status} />
-          </div>
-          <p className="lookup-item">
-            {category.icon} {ticket.itemName}
-          </p>
-          <p className="hint">{formatDate(event.date)}</p>
-          <p className="lookup-message">{statusMessages[ticket.status]}</p>
-          {ticket.notes && (
-            <p className="lookup-notes">Coach's note: {ticket.notes}</p>
-          )}
-        </div>
+      {/* A mobile number can match several bookings */}
+      {search && search.type === "mobile" && matches.length > 0 && (
+        <p className="hint">
+          {matches.length} booking{matches.length > 1 ? "s" : ""} found
+        </p>
       )}
+
+      {matches.map((ticket) => (
+        <LookupResult key={ticket.id} ticket={ticket} event={findEvent(ticket)} />
+      ))}
     </section>
   );
 }

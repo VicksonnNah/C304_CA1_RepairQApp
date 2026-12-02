@@ -1,4 +1,4 @@
-// ===== Member A: booking form with validation and the two-item limit =====
+// ===== Member A (Raphael): booking form with validation and the two-item limit =====
 import { useState } from "react";
 import ItemFields from "./ItemFields";
 import { MAX_ITEMS_PER_RESIDENT } from "../../data/mockData";
