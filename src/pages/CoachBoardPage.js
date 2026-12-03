@@ -3,6 +3,8 @@ import { useState } from "react";
 import BoardFilters from "../components/coach/BoardFilters";
 import StatusColumn from "../components/coach/StatusColumn";
 import EmptyState from "../components/common/EmptyState";
+import Toast from "../components/common/Toast";
+import { coaches } from "../data/mockData";
 import { formatDate } from "../utils/helpers";
 import "../components/coach/coach.css";
 
@@ -46,10 +48,27 @@ function CoachBoardPage({ events, tickets, onUpdateTicket }) {
 
   const [eventId, setEventId] = useState(defaultEventId);
   const [categoryId, setCategoryId] = useState("all");
+  const [coachId, setCoachId] = useState("all");
   const [search, setSearch] = useState("");
+  const [toastMessage, setToastMessage] = useState("");
+
+  // Update the ticket in App, then show a confirmation message
+  function handleUpdateTicket(ticketId, changes, message) {
+    onUpdateTicket(ticketId, changes);
+    setToastMessage(message);
+  }
 
   const selectedEvent = events.find((event) => event.id === eventId);
   const eventTickets = tickets.filter((ticket) => ticket.eventId === eventId);
+  // Completed sessions are history, so coaches can look but not change them
+  const readOnly = selectedEvent && selectedEvent.status === "completed";
+
+  // A coach working on an item can't be assigned a second one
+  const busyCoachIds = eventTickets
+    .filter((ticket) => ticket.status === "diagnosing")
+    .map((ticket) => ticket.coachId);
+
+  const selectedCoach = coaches.find((coach) => coach.id === coachId);
 
   const searchText = search.trim().toLowerCase();
   const visibleTickets = eventTickets.filter((ticket) => {
@@ -60,7 +79,12 @@ function CoachBoardPage({ events, tickets, onUpdateTicket }) {
       ticket.id.toLowerCase().includes(searchText) ||
       ticket.residentName.toLowerCase().includes(searchText) ||
       ticket.itemName.toLowerCase().includes(searchText);
-    return matchesCategory && matchesSearch;
+    // A coach sees their own items, plus unassigned items in their department
+    const matchesCoach =
+      coachId === "all" ||
+      ticket.coachId === coachId ||
+      (!ticket.coachId && ticket.categoryId === selectedCoach.categoryId);
+    return matchesCategory && matchesSearch && matchesCoach;
   });
 
   const noShowTickets = visibleTickets.filter(
@@ -88,9 +112,17 @@ function CoachBoardPage({ events, tickets, onUpdateTicket }) {
         onEventChange={setEventId}
         categoryId={categoryId}
         onCategoryChange={setCategoryId}
+        coachId={coachId}
+        onCoachChange={setCoachId}
         search={search}
         onSearchChange={setSearch}
       />
+
+      {readOnly && (
+        <p className="alert alert-info">
+          This session is completed, so the board is read-only.
+        </p>
+      )}
 
       {selectedEvent && eventTickets.length > 0 && (
         <div className="board-summary">
@@ -125,7 +157,7 @@ function CoachBoardPage({ events, tickets, onUpdateTicket }) {
         <EmptyState
           icon="🔍"
           title="No matching items"
-          message="Try a different department or search term."
+          message="Try a different department, coach or search term."
         />
       ) : (
         <>
@@ -138,7 +170,9 @@ function CoachBoardPage({ events, tickets, onUpdateTicket }) {
                 tickets={visibleTickets.filter((ticket) =>
                   column.statuses.includes(ticket.status)
                 )}
-                onUpdateTicket={onUpdateTicket}
+                onUpdateTicket={handleUpdateTicket}
+                busyCoachIds={busyCoachIds}
+                readOnly={readOnly}
               />
             ))}
           </div>
@@ -148,11 +182,17 @@ function CoachBoardPage({ events, tickets, onUpdateTicket }) {
               title="No-shows"
               emptyMessage=""
               tickets={noShowTickets}
-              onUpdateTicket={onUpdateTicket}
+              onUpdateTicket={handleUpdateTicket}
+              busyCoachIds={busyCoachIds}
+              readOnly={readOnly}
               wide
             />
           )}
         </>
+      )}
+
+      {toastMessage && (
+        <Toast message={toastMessage} onClose={() => setToastMessage("")} />
       )}
     </div>
   );

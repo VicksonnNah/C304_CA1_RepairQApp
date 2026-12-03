@@ -244,3 +244,78 @@
     min-width: 100%;
   }
 }
+
+/* ----- Member B: outcome reasons, hints, reopen confirm and toast ----- */
+
+.outcome-field {
+  margin-bottom: 8px;
+}
+
+.outcome-field label {
+  display: block;
+  font-weight: 700;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+
+.outcome-field select,
+.outcome-field input {
+  font-size: 13px;
+  padding: 5px 8px;
+}
+
+.card-reason {
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+
+.card-hint {
+  width: 100%;
+  font-size: 12px;
+  color: var(--muted);
+  margin: 0;
+}
+
+.confirm-box {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  background: var(--warning-soft);
+  border-radius: 8px;
+  padding: 8px;
+}
+
+.confirm-box p {
+  width: 100%;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 360px;
+  background: var(--ink);
+  color: #fff;
+  border-radius: 10px;
+  padding: 12px 14px;
+  box-shadow: var(--shadow);
+  font-size: 14px;
+}
+
+.toast-close {
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}

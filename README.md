@@ -2,8 +2,8 @@
 
 C304 CA1: Frontend Solution Proposal and Prototype
 
-> Team members: **Member A** _(name, student ID)_ · **Member B** _(name, student ID)_ · **Member C** _(name, student ID)_
-> GitHub repository: _(add link, with the lecturer added as a collaborator)_
+> Team members: **Member A** _(name, student ID)_ · **Member B** _(Vickson, 25004722)_ · **Member C** _(name, student ID)_
+> GitHub repository: _https://github.com/VicksonnNah/C304_CA1_RepairQApp.git_
 
 ---
 
@@ -63,7 +63,7 @@ Residents book from their phones at home, while coaches and organisers use a lap
 | Page | Features |
 |---|---|
 | **Book a repair** (residents) | Session picker with live slots left · booking form for 1–2 items with validation · two-item limit per mobile number · ticket confirmation with tips per department · ticket status lookup |
-| **Station board** (coaches) | Filter by session, department and search · four status columns · check in, mark no-show, assign coach, record outcome, reopen · progress bar |
+| **Station board** (coaches) | Filter by session, department, coach and search · four status columns · check in, mark no-show, assign a free coach (busy coaches are disabled), record outcome with a reason and the part needed, reopen with confirmation · confirmation toast after each action · completed sessions are read-only · progress bar |
 | **Dashboard** (organisers) | Stats (items, fix rate, kg kept out of the bin, no-shows) · results by department · return-visit list · session list with open/close registration · form to schedule a new session |
 
 ### Ticket status lifecycle
@@ -115,10 +115,11 @@ App  (state: page, events, tickets · handlers: book, update ticket, add/update 
 ├── CoachBoardPage                   ← Member B
 │   ├── BoardFilters
 │   ├── EmptyState                   (no items / no matches)
-│   └── StatusColumn (× 4, plus No-shows)
-│       └── TicketCard
-│           ├── StatusBadge
-│           └── OutcomeForm
+│   ├── StatusColumn (× 4, plus No-shows)
+│   │   └── TicketCard
+│   │       ├── StatusBadge
+│   │       └── OutcomeForm
+│   └── Toast                        (confirmation after each action)
 └── DashboardPage                    ← Member C
     ├── StatCard (× 4)
     ├── CategoryBreakdown
@@ -137,7 +138,7 @@ src/
 ├── index.js / index.css       shared: entry point and global styles
 ├── data/mockData.js           shared: mock data
 ├── utils/helpers.js           shared: formatDate, getCategory, ...
-├── components/common/         shared: NavBar, StatusBadge, EmptyState
+├── components/common/         shared: NavBar, StatusBadge, EmptyState, Toast
 ├── pages/BookingPage.js       Member A
 ├── components/booking/        Member A
 ├── pages/CoachBoardPage.js    Member B
@@ -155,9 +156,10 @@ The mock data in `src/data/mockData.js` has the same shape we plan to store in t
 | Entity | Fields | Notes |
 |---|---|---|
 | **RepairEvent** | `id`, `date`, `startTime`, `endTime`, `venue`, `slotsTotal`, `status` (upcoming / open / closed / completed) | One row per monthly session |
-| **RepairTicket** | `id`, `eventId` → RepairEvent, `residentName`, `contact`, `itemName`, `categoryId` → Category, `faultDescription`, `estWeightKg`, `status`, `coachId` → Coach, `notes` | One row per item. A resident with 2 items has 2 tickets |
+| **RepairTicket** | `id`, `eventId` → RepairEvent, `residentName`, `contact`, `itemName`, `categoryId` → Category, `faultDescription`, `estWeightKg`, `status`, `coachId` → Coach, `outcomeReason` → OutcomeReason, `partsNeeded`, `notes` | One row per item. A resident with 2 items has 2 tickets |
 | **Coach** | `id`, `name`, `categoryId` → Category | Volunteer repair coaches |
 | **Category** | `id`, `name`, `icon` | The four departments |
+| **OutcomeReason** | `id`, `label`, `outcome` (needs-parts / not-repairable) | Fixed list of reasons a repair didn't succeed, so organisers can report the top reasons |
 | **User** _(new in CA2)_ | `id`, `email`, `passwordHash`, `role` (coach / organiser) | For login. Residents book without an account |
 
 Mock data covers 4 sessions (2 completed, 1 open, 1 not yet open), 31 tickets in every status, and 6 coaches. One resident (Mdm Lee Ah Moi, 91234501) already has 2 items booked for 27 Dec, which shows the two-item limit. Her kettle from 25 Oct is still waiting for a part, so it appears in the dashboard's return-visit list.
@@ -176,7 +178,8 @@ Mock data covers 4 sessions (2 completed, 1 open, 1 not yet open), 31 tickets in
 | POST | `/api/tickets` | Resident books 1–2 items (server checks the slot count and two-item limit) | `{ eventId, residentName, contact, items: [{ itemName, categoryId, faultDescription, estWeightKg }] }` | Created `RepairTicket[]` |
 | GET | `/api/tickets/:id` | Resident checks ticket status | — | `RepairTicket` |
 | GET | `/api/tickets` | Coach board list | `?eventId=&categoryId=&search=` | `RepairTicket[]` |
-| PATCH | `/api/tickets/:id` | Check in, assign coach, record outcome, no-show | `{ status, coachId?, notes? }` | Updated `RepairTicket` |
+| GET | `/api/outcome-reasons` | Reasons for the coach's outcome form | — | `OutcomeReason[]` |
+| PATCH | `/api/tickets/:id` | Check in, assign coach, record outcome, reopen, no-show (server rejects a coach who is already busy and a reason that doesn't match the outcome) | `{ status, coachId?, outcomeReason?, partsNeeded?, notes? }` | Updated `RepairTicket` |
 | GET | `/api/stats` | Dashboard figures | `?eventId=` (optional) | `{ registered, fixed, needsParts, notRepairable, noShows, kgSaved, byCategory: [...] }` |
 | POST | `/api/auth/login` | Coach or organiser login | `{ email, password }` | `{ token, user }` |
 
@@ -190,7 +193,7 @@ Mock data covers 4 sessions (2 completed, 1 open, 1 not yet open), 31 tickets in
 | Components with clear responsibilities | 20 components in `components/` and `pages/` |
 | Props for data and functions | `App` passes `tickets`, `events`, `onBook`, `onUpdateTicket`, `onAddEvent`, `onUpdateEvent` down |
 | State for changing data | Form inputs, filters, selected session, ticket and event lists |
-| Form with validation and feedback | `BookingForm` (Member A), `OutcomeForm` (Member B), `EventForm` (Member C) |
+| Form with validation and feedback | `BookingForm` (Member A), `OutcomeForm` with conditional reason and part fields (Member B), `EventForm` (Member C) · `Toast` confirmations on the station board |
 | List from an array of objects | Sessions, tickets, departments, return visits |
 | Conditional rendering | Slots left / full, status badges, card actions per status, empty states, error messages |
 
@@ -201,7 +204,7 @@ Mock data covers 4 sessions (2 completed, 1 open, 1 not yet open), 31 tickets in
 | Member | Owns | Files | Key logic to explain |
 |---|---|---|---|
 | **A** _(name)_ | Resident booking: session picker, booking form, confirmation, ticket lookup | `pages/BookingPage.js`, `components/booking/*` | Booking validation and the two-item limit in `BookingForm.js` |
-| **B** _(name)_ | Coach station board: filters, status columns, ticket cards, outcome form | `pages/CoachBoardPage.js`, `components/coach/*` | Moving a ticket through its status lifecycle in `TicketCard.js` and `OutcomeForm.js` |
+| **B** _(name)_ | Coach station board: filters, status columns, ticket cards, outcome form, toast, outcome reasons | `pages/CoachBoardPage.js`, `components/coach/*`, `components/common/Toast.js`, `outcomeReasons` in `data/mockData.js` | Moving a ticket through its status lifecycle in `TicketCard.js`, and the conditional reason/part validation in `OutcomeForm.js` |
 | **C** _(name)_ | Organiser dashboard: stats, department breakdown, return visits, session management | `pages/DashboardPage.js`, `components/dashboard/*` | Calculating stats with `reduce()` in `DashboardPage.js`, and `EventForm.js` validation |
 | Shared | App state, navigation, mock data, helpers, global styles | `App.js`, `data/`, `utils/`, `components/common/`, `index.css` | Lifting state up to `App` and passing handlers as props |
 
@@ -218,10 +221,13 @@ _Each member fills in their own section._
 - **Commit / file references:** _(commit hashes or file paths)_
 
 ### Member B: _(name, student ID)_
-- **Contribution summary:**
-- **Code explanation video:**
-- **Improvement note:**
-- **Commit / file references:**
+- **Contribution summary:** I own the coach station board (`CoachBoardPage.js` and `components/coach/`). Coaches pick a session and filter by department, coach or search text. Tickets sit in four columns by status. Each card shows only the actions that fit its status: check in or mark a no-show, assign a free coach from the item's department and start, record an outcome, or reopen. I also built the shared `Toast` component and the `outcomeReasons` mock data.
+- **Code explanation video:** _(link, about 3 minutes)_
+- **Improvement notes:**
+  - **Outcome reasons:** the first version of `OutcomeForm` only had a free-text note. Organisers can't count "top reasons repairs fail" from free text, and that data is a main reason for building RepairQ. I added a reason list that only appears when the item was not fixed, and a "Part needed" field that only appears when a spare part is the reason. Both are validated, and the part is saved in its own `partsNeeded` field for the return-visit list.
+  - **Safer board:** while testing I could edit tickets from sessions that had already finished, assign one coach to two items, and lose an outcome with one stray click on Reopen. Completed sessions are now read-only, busy coaches are disabled in the dropdown, and Reopen asks for confirmation.
+  - **Feedback:** cards moved to another column with no message, so it was easy to miss what changed. Each action now shows a short toast, e.g. "Outcome saved for RQ-1227-003: Fixed".
+- **Commit / file references:** _(add your commit hashes)_ · `src/pages/CoachBoardPage.js`, `src/components/coach/*`, `src/components/common/Toast.js`
 
 ### Member C: _(name, student ID)_
 - **Contribution summary:**

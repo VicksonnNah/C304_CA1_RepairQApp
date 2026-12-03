@@ -1,7 +1,15 @@
 // ===== Member B: one column of ticket cards on the board =====
 import TicketCard from "./TicketCard";
 
-function StatusColumn({ title, tickets, emptyMessage, onUpdateTicket, wide }) {
+function StatusColumn({
+  title,
+  tickets,
+  emptyMessage,
+  onUpdateTicket,
+  busyCoachIds,
+  readOnly,
+  wide,
+}) {
   return (
     <section className={wide ? "board-column wide" : "board-column"}>
       <header className="column-header">
@@ -18,6 +26,8 @@ function StatusColumn({ title, tickets, emptyMessage, onUpdateTicket, wide }) {
               key={ticket.id}
               ticket={ticket}
               onUpdateTicket={onUpdateTicket}
+              busyCoachIds={busyCoachIds}
+              readOnly={readOnly}
             />
           ))}
         </ul>

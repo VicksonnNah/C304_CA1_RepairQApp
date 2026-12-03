@@ -1,5 +1,5 @@
-// ===== Member B: session, department and search filters =====
-import { categories } from "../../data/mockData";
+// ===== Member B: session, department, coach and search filters =====
+import { categories, coaches } from "../../data/mockData";
 import { formatDate } from "../../utils/helpers";
 
 function BoardFilters({
@@ -8,6 +8,8 @@ function BoardFilters({
   onEventChange,
   categoryId,
   onCategoryChange,
+  coachId,
+  onCoachChange,
   search,
   onSearchChange,
 }) {
@@ -39,6 +41,22 @@ function BoardFilters({
           {categories.map((category) => (
             <option key={category.id} value={category.id}>
               {category.icon} {category.name}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div className="field">
+        <label htmlFor="board-coach">Show items for</label>
+        <select
+          id="board-coach"
+          value={coachId}
+          onChange={(e) => onCoachChange(e.target.value)}
+        >
+          <option value="all">All coaches</option>
+          {coaches.map((coach) => (
+            <option key={coach.id} value={coach.id}>
+              {coach.name}
             </option>
           ))}
         </select>
