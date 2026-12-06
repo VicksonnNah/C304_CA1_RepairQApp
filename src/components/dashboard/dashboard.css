@@ -118,6 +118,11 @@
   font-weight: 600;
 }
 
+.followup-reason {
+  color: var(--warning);
+  font-weight: 600;
+}
+
 /* ----- Sessions ----- */
 
 .event-table td {
