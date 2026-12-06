@@ -123,6 +123,61 @@
   font-weight: 600;
 }
 
+/* ----- Why items weren't fixed ----- */
+
+.reason-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.reason-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.reason-bar {
+  height: 8px;
+  background: var(--neutral-soft);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.reason-fill {
+  height: 100%;
+}
+
+.fill-parts {
+  background: var(--accent);
+}
+
+.fill-not-repairable {
+  background: var(--danger);
+}
+
+.reason-legend {
+  display: flex;
+  gap: 14px;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 12px;
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
 /* ----- Sessions ----- */
 
 .event-table td {
@@ -133,6 +188,16 @@
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
+}
+
+.btn-danger {
+  background: transparent;
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.btn-danger:hover {
+  background: var(--danger-soft);
 }
 
 .event-form {

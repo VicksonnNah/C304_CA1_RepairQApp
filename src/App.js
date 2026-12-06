@@ -43,6 +43,11 @@ function App() {
     );
   }
 
+  // Member C: organisers remove a session that has no bookings
+  function handleDeleteEvent(eventId) {
+    setEvents((prev) => prev.filter((event) => event.id !== eventId));
+  }
+
   return (
     <div className="app">
       <NavBar page={page} onNavigate={setPage} />
@@ -67,6 +72,7 @@ function App() {
             tickets={tickets}
             onAddEvent={handleAddEvent}
             onUpdateEvent={handleUpdateEvent}
+            onDeleteEvent={handleDeleteEvent}
           />
         )}
       </main>
