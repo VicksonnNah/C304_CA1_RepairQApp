@@ -1,6 +1,7 @@
-// One link per user role
+// One link per page, labelled with the user role it is for
 const links = [
   { id: "book", role: "Residents", label: "Book a repair" },
+  { id: "status", role: "Residents", label: "Check status" },
   { id: "coach", role: "Coaches", label: "Station board" },
   { id: "dashboard", role: "Organisers", label: "Dashboard" },
 ];

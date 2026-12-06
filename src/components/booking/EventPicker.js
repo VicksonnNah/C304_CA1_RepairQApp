@@ -1,4 +1,4 @@
-// ===== Member A: list of sessions a resident can book =====
+// ===== Member A (Raphael): list of sessions a resident can book =====
 import EmptyState from "../common/EmptyState";
 import { formatDate, countTicketsForEvent } from "../../utils/helpers";
 
