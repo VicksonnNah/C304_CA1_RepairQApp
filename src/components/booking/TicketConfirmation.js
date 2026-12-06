@@ -40,8 +40,7 @@ function TicketConfirmation({ tickets, event, onDone }) {
 
       <p className="hint">
         Save your ticket number{tickets.length > 1 ? "s" : ""}. You can use{" "}
-        {tickets.length > 1 ? "them" : "it"} to check your repair status on
-        the booking page.
+        {tickets.length > 1 ? "them" : "it"} to check your repair status on the Check status page.
       </p>
       <button type="button" className="btn btn-primary" onClick={onDone}>
         Done

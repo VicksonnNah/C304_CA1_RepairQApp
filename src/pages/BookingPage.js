@@ -3,7 +3,6 @@ import { useState } from "react";
 import EventPicker from "../components/booking/EventPicker";
 import BookingForm from "../components/booking/BookingForm";
 import TicketConfirmation from "../components/booking/TicketConfirmation";
-import TicketLookup from "../components/booking/TicketLookup";
 import "../components/booking/booking.css";
 
 function BookingPage({ events, tickets, onBook }) {
@@ -44,36 +43,31 @@ function BookingPage({ events, tickets, onBook }) {
         </p>
       </div>
 
-      <div className="booking-layout">
-        <div className="booking-main">
-          <EventPicker
-            events={events}
+      <div className="booking-main">
+        <EventPicker
+          events={events}
+          tickets={tickets}
+          selectedEventId={selectedEventId}
+          onSelect={setSelectedEventId}
+        />
+
+        {selectedEvent ? (
+          // key resets the form when a different session is picked
+          <BookingForm
+            key={selectedEvent.id}
+            event={selectedEvent}
             tickets={tickets}
-            selectedEventId={selectedEventId}
-            onSelect={setSelectedEventId}
+            onBook={handleBook}
           />
-
-          {selectedEvent ? (
-            // key resets the form when a different session is picked
-            <BookingForm
-              key={selectedEvent.id}
-              event={selectedEvent}
-              tickets={tickets}
-              onBook={handleBook}
-            />
-          ) : (
-            <p className="hint panel-hint">
-              Choose a session above to start your booking.
-            </p>
-          )}
-        </div>
-
-        <aside className="booking-side">
-          <TicketLookup tickets={tickets} events={events} />
-        </aside>
+        ) : (
+          <p className="hint panel-hint">
+            Choose a session above to start your booking.
+          </p>
+        )}
       </div>
     </div>
   );
 }
+
 
 export default BookingPage;

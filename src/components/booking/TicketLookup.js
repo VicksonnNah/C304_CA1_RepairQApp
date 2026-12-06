@@ -53,7 +53,7 @@ function TicketLookup({ tickets, events }) {
 
   return (
     <section className="panel lookup">
-      <h2>Check your repair status</h2>
+      <h2>Find your booking</h2>
 
       <form onSubmit={handleSubmit} className="lookup-form" noValidate>
         <label htmlFor="ticket-query" className="sr-only">
