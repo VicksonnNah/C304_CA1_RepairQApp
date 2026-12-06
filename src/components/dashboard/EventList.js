@@ -13,7 +13,17 @@ const nextActions = {
   completed: [],
 };
 
-function EventList({ events, tickets, onUpdateEvent }) {
+function EventList({ events, tickets, onUpdateEvent, onDeleteEvent }) {
+  function handleDelete(event) {
+    // Ask first, because deleting can't be undone
+    const confirmed = window.confirm(
+      `Delete the session on ${formatDate(event.date)}? This can't be undone.`
+    );
+    if (confirmed) {
+      onDeleteEvent(event.id);
+    }
+  }
+
   return (
     <div className="table-scroll">
       <table className="data-table event-table">
@@ -31,6 +41,8 @@ function EventList({ events, tickets, onUpdateEvent }) {
           {events.map((event) => {
             const used = countTicketsForEvent(tickets, event.id);
             const isFull = used >= event.slotsTotal;
+            // Only sessions nobody has booked can be deleted, so no booking is lost
+            const canDelete = used === 0 && event.status !== "completed";
             return (
               <tr key={event.id}>
                 <th scope="row">{formatDate(event.date)}</th>
@@ -47,7 +59,7 @@ function EventList({ events, tickets, onUpdateEvent }) {
                 </td>
                 <td>
                   <div className="row-actions">
-                    {nextActions[event.status].length === 0 ? (
+                    {nextActions[event.status].length === 0 && !canDelete ? (
                       <span className="muted">—</span>
                     ) : (
                       nextActions[event.status].map((action) => (
@@ -62,6 +74,15 @@ function EventList({ events, tickets, onUpdateEvent }) {
                           {action.label}
                         </button>
                       ))
+                    )}
+                    {canDelete && (
+                      <button
+                        type="button"
+                        className="btn btn-small btn-danger"
+                        onClick={() => handleDelete(event)}
+                      >
+                        Delete
+                      </button>
                     )}
                   </div>
                 </td>

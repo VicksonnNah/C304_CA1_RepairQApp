@@ -1,13 +1,20 @@
-// ===== Member C: items waiting for parts (return visits) =====
+// ===== Member C: items that need a return visit =====
 import EmptyState from "../common/EmptyState";
+import { outcomeReasons } from "../../data/mockData";
 import { formatDate, getCategory } from "../../utils/helpers";
+
+// Turns a reason id such as "part-not-on-hand" into its label
+function getReasonLabel(reasonId) {
+  const reason = outcomeReasons.find((r) => r.id === reasonId);
+  return reason ? reason.label : "Reason not recorded";
+}
 
 function FollowUpList({ tickets, events }) {
   return (
     <section className="panel">
       <h2>Return visits needed</h2>
       <p className="hint">
-        These residents need a part before their item can be fixed.
+        These items need another visit before they can be fixed.
       </p>
 
       {tickets.length === 0 ? (
@@ -32,7 +39,15 @@ function FollowUpList({ tickets, events }) {
                 <p>
                   {ticket.residentName} · {ticket.contact}
                 </p>
-                <p className="followup-part">🔩 {ticket.notes}</p>
+                <p className="followup-reason">
+                  {getReasonLabel(ticket.outcomeReason)}
+                </p>
+                {/* The coach saves the part in its own field, so show that rather than the notes */}
+                {ticket.partsNeeded && (
+                  <p className="followup-part">🔩 {ticket.partsNeeded}</p>
+                )}
+                {/* Notes are optional, so only show them when the coach wrote some */}
+                {ticket.notes && <p className="muted">📝 {ticket.notes}</p>}
               </li>
             );
           })}

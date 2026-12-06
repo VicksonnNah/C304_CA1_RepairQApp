@@ -3,13 +3,28 @@ import { useState } from "react";
 import StatCard from "../components/dashboard/StatCard";
 import CategoryBreakdown from "../components/dashboard/CategoryBreakdown";
 import FollowUpList from "../components/dashboard/FollowUpList";
+import ReasonBreakdown from "../components/dashboard/ReasonBreakdown";
 import EventList from "../components/dashboard/EventList";
 import EventForm from "../components/dashboard/EventForm";
 import { formatDate } from "../utils/helpers";
 import "../components/dashboard/dashboard.css";
 
-function DashboardPage({ events, tickets, onAddEvent, onUpdateEvent }) {
+function DashboardPage({
+  events,
+  tickets,
+  onAddEvent,
+  onUpdateEvent,
+  onDeleteEvent,
+}) {
   const [eventFilter, setEventFilter] = useState("all");
+
+  function handleDeleteEvent(eventId) {
+    // If the deleted session was selected in the filter, go back to all sessions
+    if (eventFilter === eventId) {
+      setEventFilter("all");
+    }
+    onDeleteEvent(eventId);
+  }
 
   const filteredTickets =
     eventFilter === "all"
@@ -106,7 +121,10 @@ function DashboardPage({ events, tickets, onAddEvent, onUpdateEvent }) {
       </div>
 
       <div className="dashboard-columns">
-        <CategoryBreakdown tickets={filteredTickets} />
+        <div>
+          <CategoryBreakdown tickets={filteredTickets} />
+          <ReasonBreakdown tickets={filteredTickets} />
+        </div>
         <FollowUpList tickets={needsPartsTickets} events={events} />
       </div>
 
@@ -116,6 +134,7 @@ function DashboardPage({ events, tickets, onAddEvent, onUpdateEvent }) {
           events={events}
           tickets={tickets}
           onUpdateEvent={onUpdateEvent}
+          onDeleteEvent={handleDeleteEvent}
         />
         <EventForm events={events} onAddEvent={onAddEvent} />
       </section>

@@ -2,7 +2,7 @@
 
 C304 CA1: Frontend Solution Proposal and Prototype
 
-> Team members: **Member A:** Raphael _(student ID)_ · **Member B:** Vickson (25004722) · **Member C:** Elston _(student ID)_
+> Team members: **Member A:** Raphael _(student ID)_ · **Member B:** Vickson (25004722) · **Member C:** Elston (25043030)
 > GitHub repository: https://github.com/VicksonnNah/C304_CA1_RepairQApp
 
 ---
@@ -65,7 +65,7 @@ Residents book from their phones at home, while coaches and organisers use a lap
 | **Book a repair** (residents) | Session picker with live slots left · booking form for 1–2 items with validation · two-item limit per mobile number · ticket confirmation with tips per department                                                                                                                                                    |
 | **Check status** (residents)  | Search by ticket number **or** mobile number · a mobile number shows all its bookings, newest session first · status message and coach's note for each item · results update live when a coach changes a status                                                                                                  |
 | **Station board** (coaches)   | Filter by session, department, coach and search · four status columns · check in, mark no-show, assign a free coach (busy coaches are disabled), record outcome with a reason and the part needed, reopen with confirmation · confirmation toast after each action · completed sessions are read-only · progress bar |
-| **Dashboard** (organisers)    | Stats (items, fix rate, kg kept out of the bin, no-shows) · results by department · return-visit list · session list with open/close registration · form to schedule a new session                                                                                                                                    |
+| **Dashboard** (organisers)    | Stats (items, fix rate, kg kept out of the bin, no-shows) · results by department · why items weren't fixed, most common reason first · return-visit list with reason and part · session list with open/close registration and delete for unbooked sessions · form to schedule a new session                                                                                                                                    |
 
 ### Ticket status lifecycle
 
@@ -126,6 +126,8 @@ App  (state: page, events, tickets · handlers: book, update ticket, add/update 
 └── DashboardPage                    ← Member C
     ├── StatCard (× 4)
     ├── CategoryBreakdown
+    ├── ReasonBreakdown
+    │   └── EmptyState
     ├── FollowUpList
     │   └── EmptyState
     ├── EventList
@@ -177,6 +179,7 @@ Mock data covers 4 sessions (2 completed, 1 open, 1 not yet open), 31 tickets in
 | GET    | `/api/events`          | List sessions                                                                                                                                    | `?status=open` (optional)                                                                              | `RepairEvent[]` with `slotsUsed`                                                      |
 | POST   | `/api/events`          | Organiser schedules a session                                                                                                                    | `{ date, startTime, endTime, venue, slotsTotal }`                                                      | Created `RepairEvent`                                                                   |
 | PATCH  | `/api/events/:id`      | Open, close or complete registration                                                                                                             | `{ status }`                                                                                           | Updated `RepairEvent`                                                                   |
+| DELETE | `/api/events/:id`      | Remove a session scheduled by mistake (server refuses if it has any bookings)                                                                    | —                                                                                                       | `204 No Content`                                                                        |
 | GET    | `/api/categories`      | List departments                                                                                                                                 | —                                                                                                       | `Category[]`                                                                            |
 | GET    | `/api/coaches`         | List coaches                                                                                                                                     | `?categoryId=` (optional)                                                                              | `Coach[]`                                                                               |
 | POST   | `/api/tickets`         | Resident books 1–2 items (server checks the slot count and two-item limit)                                                                      | `{ eventId, residentName, contact, items: [{ itemName, categoryId, faultDescription, estWeightKg }] }` | Created `RepairTicket[]`                                                                |
@@ -184,7 +187,7 @@ Mock data covers 4 sessions (2 completed, 1 open, 1 not yet open), 31 tickets in
 | GET    | `/api/tickets`         | Coach board list, or a resident's bookings by mobile number (Check status page)                                                                  | `?eventId=&categoryId=&search=` or `?contact=`                                                       | `RepairTicket[]`                                                                        |
 | GET    | `/api/outcome-reasons` | Reasons for the coach's outcome form                                                                                                             | —                                                                                                       | `OutcomeReason[]`                                                                       |
 | PATCH  | `/api/tickets/:id`     | Check in, assign coach, record outcome, reopen, no-show (server rejects a coach who is already busy and a reason that doesn't match the outcome) | `{ status, coachId?, outcomeReason?, partsNeeded?, notes? }`                                           | Updated `RepairTicket`                                                                  |
-| GET    | `/api/stats`           | Dashboard figures                                                                                                                                | `?eventId=` (optional)                                                                                 | `{ registered, fixed, needsParts, notRepairable, noShows, kgSaved, byCategory: [...] }` |
+| GET    | `/api/stats`           | Dashboard figures                                                                                                                                | `?eventId=` (optional)                                                                                 | `{ registered, fixed, needsParts, notRepairable, noShows, kgSaved, byCategory: [...], byReason: [...] }` |
 | POST   | `/api/auth/login`      | Coach or organiser login                                                                                                                         | `{ email, password }`                                                                                  | `{ token, user }`                                                                       |
 
 ---
@@ -194,8 +197,8 @@ Mock data covers 4 sessions (2 completed, 1 open, 1 not yet open), 31 tickets in
 | Requirement                            | Where                                                                                                                                                                                                     |
 | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Multiple meaningful pages/views        | Book a repair, Check status, Station board, Dashboard, Ticket confirmation                                                                                                                                |
-| Components with clear responsibilities | 23 components in `components/` and `pages/`                                                                                                                                                           |
-| Props for data and functions           | `App` passes `tickets`, `events`, `onBook`, `onUpdateTicket`, `onAddEvent`, `onUpdateEvent` down. Each page only gets the handlers it needs (Check status only reads data, so it gets none) |
+| Components with clear responsibilities | 24 components in `components/` and `pages/`                                                                                                                                                           |
+| Props for data and functions           | `App` passes `tickets`, `events`, `onBook`, `onUpdateTicket`, `onAddEvent`, `onUpdateEvent`, `onDeleteEvent` down. Each page only gets the handlers it needs (Check status only reads data, so it gets none) |
 | State for changing data                | Form inputs, filters, selected session, submitted search, ticket and event lists                                                                                                                          |
 | Form with validation and feedback      | `BookingForm` and `TicketLookup` (Member A), `OutcomeForm` with conditional reason and part fields (Member B), `EventForm` (Member C) · `Toast` confirmations on the station board             |
 | List from an array of objects          | Sessions, tickets, search results, departments, return visits                                                                                                                                             |
@@ -209,7 +212,7 @@ Mock data covers 4 sessions (2 completed, 1 open, 1 not yet open), 31 tickets in
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | **A** Raphael | Resident pages: session picker, booking form, confirmation, and the Check status page (search by ticket or mobile number) | `pages/BookingPage.js`, `pages/StatusPage.js`, `components/booking/*`                                                     | The search in `TicketLookup.js`, and the two-item limit in `BookingForm.js`                                                     |
 | **B** Vickson | Coach station board: filters, status columns, ticket cards, outcome form, toast, outcome reasons                          | `pages/CoachBoardPage.js`, `components/coach/*`, `components/common/Toast.js`, `outcomeReasons` in `data/mockData.js` | Moving a ticket through its status lifecycle in `TicketCard.js`, and the conditional reason/part validation in `OutcomeForm.js` |
-| **C** Elston  | Organiser dashboard: stats, department breakdown, return visits, session management                                       | `pages/DashboardPage.js`, `components/dashboard/*`                                                                          | Calculating stats with `reduce()` in `DashboardPage.js`, and `EventForm.js` validation                                        |
+| **C** Elston  | Organiser dashboard: stats, department breakdown, reasons items weren't fixed, return visits, session management          | `pages/DashboardPage.js`, `components/dashboard/*`, `handleAddEvent` / `handleUpdateEvent` / `handleDeleteEvent` in `App.js` | Calculating stats with `reduce()` in `DashboardPage.js` and `ReasonBreakdown.js`, and `EventForm.js` validation               |
 | Shared              | App state, navigation, mock data, helpers, global styles                                                                  | `App.js`, `data/`, `utils/`, `components/common/`, `index.css`                                                        | Lifting state up to `App` and passing handlers as props                                                                           |
 
 ---
@@ -237,12 +240,15 @@ _Each member fills in their own section._
   - **Feedback:** cards moved to another column with no message, so it was easy to miss what changed. Each action now shows a short toast, e.g. "Outcome saved for RQ-1227-003: Fixed".
 - **Commit / file references:** `0860142` (outcome reasons, busy coaches, read-only sessions, toast, coach filter) · `src/pages/CoachBoardPage.js`, `src/components/coach/*`, `src/components/common/Toast.js`
 
-### Member C: Elston _(25043030)_
+### Member C: Elston (25043030)
 
-- **Contribution summary:**
-- **Code explanation video:**
-- **Improvement note:**
-- **Commit / file references:**
+- **Contribution summary:** I own the organiser side of RepairQ: the **Dashboard** page (`DashboardPage.js`) and its components in `components/dashboard/`. The page has four stat cards (`StatCard`) calculated in one pass with `reduce()`, a results table per department (`CategoryBreakdown`), a breakdown of why items weren't fixed (`ReasonBreakdown`), a return-visit list (`FollowUpList`), and session management (`EventList` to open, close, complete or delete a session, and `EventForm` to schedule a new one with validation). I also own the session handlers in `App.js` (`handleAddEvent`, `handleUpdateEvent`, `handleDeleteEvent`).
+- **Code explanation video:** _(link, about 3 minutes)_
+- **Improvement notes:**
+  - **Return visits showed a blank line (bug found while testing):** after Member B added outcome reasons, the coach saves the part in its own `partsNeeded` field and notes became optional. My `FollowUpList` still printed `ticket.notes`, so when a coach recorded "Needs parts" without a note, the organiser saw an empty line and no reason. Also, "Needs parts" can now mean a special tool or more time, not only a part. The list now shows the reason label, the part only when there is one, and the notes only when the coach wrote some.
+  - **Why items weren't fixed:** Member B's reasons were saved on every unfixed ticket, but nothing on the dashboard used them, so organisers still couldn't see the most common problems. I added `ReasonBreakdown`, which counts the reasons with `reduce()`, sorts them from most to least common and shows a bar for each, coloured by "needs a return visit" or "not repairable". It follows the session filter, and shows an empty state when there are no unfixed items. This helps organisers decide which parts or tools to bring next time.
+  - **Delete an unbooked session:** a session added with the wrong date could only be opened or closed, never removed. Sessions with no bookings now have a **Delete** button that asks for confirmation first. Sessions with bookings or that are completed can't be deleted, so no resident's booking is lost. If the deleted session was selected in the dashboard filter, the filter goes back to "All sessions".
+- **Commit / file references:** `817f274` (return-visit reason and part), `b45962f` (reasons breakdown and delete session) · `src/pages/DashboardPage.js`, `src/components/dashboard/*`, `src/App.js`
 
 ---
 
