@@ -1,15 +1,11 @@
-/* ===== Member A: booking page styles ===== */
+/* ===== Member A (Raphael): booking page styles ===== */
 
-.booking-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
-  gap: 20px;
-  align-items: start;
+.booking-main {
+  max-width: 820px;
 }
 
-.booking-side {
-  position: sticky;
-  top: 20px;
+.status-page {
+  max-width: 640px;
 }
 
 .panel-hint {
@@ -212,11 +208,5 @@
 }
 
 @media (max-width: 860px) {
-  .booking-layout {
-    grid-template-columns: 1fr;
-  }
 
-  .booking-side {
-    position: static;
-  }
 }

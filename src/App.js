@@ -1,6 +1,7 @@
 import { useState } from "react";
 import NavBar from "./components/common/NavBar";
 import BookingPage from "./pages/BookingPage";
+import StatusPage from "./pages/StatusPage";
 import CoachBoardPage from "./pages/CoachBoardPage";
 import DashboardPage from "./pages/DashboardPage";
 import { initialEvents, initialTickets } from "./data/mockData";
@@ -49,6 +50,9 @@ function App() {
       <main className="main">
         {page === "book" && (
           <BookingPage events={events} tickets={tickets} onBook={handleBook} />
+        )}
+        {page === "status" && (
+          <StatusPage events={events} tickets={tickets} />
         )}
         {page === "coach" && (
           <CoachBoardPage
